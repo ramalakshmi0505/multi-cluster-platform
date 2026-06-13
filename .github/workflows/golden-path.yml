@@ -1,0 +1,41 @@
+name: golden-path
+on:
+  workflow_call:
+    inputs:
+      service:
+        required: true
+        type: string
+      image:
+        required: true
+        type: string
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to staging on both clusters
+        run: |
+          for ctx in primary secondary; do
+            echo "deploying ${{ inputs.service }} to $ctx (staging)"
+            kubectl --context "$ctx" -n staging set image \
+              deploy/${{ inputs.service }} ${{ inputs.service }}=${{ inputs.image }}
+            kubectl --context "$ctx" -n staging rollout status \
+              deploy/${{ inputs.service }} --timeout=120s
+          done
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to production on both clusters
+        run: |
+          for ctx in primary secondary; do
+            echo "deploying ${{ inputs.service }} to $ctx (production)"
+            kubectl --context "$ctx" -n production set image \
+              deploy/${{ inputs.service }} ${{ inputs.service }}=${{ inputs.image }}
+            kubectl --context "$ctx" -n production rollout status \
+              deploy/${{ inputs.service }} --timeout=120s
+          done
