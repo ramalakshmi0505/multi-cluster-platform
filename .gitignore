@@ -1,0 +1,13 @@
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+sample-service/sample-service
+adoption-cli/adoption-cli
+bin/
+*.test
+.DS_Store
+.idea/
+.vscode/

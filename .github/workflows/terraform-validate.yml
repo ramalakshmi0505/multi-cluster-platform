@@ -1,0 +1,22 @@
+name: terraform-validate
+on:
+  pull_request:
+    paths: ["terraform/**"]
+  push:
+    branches: [main]
+    paths: ["terraform/**"]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.8.5"
+      - run: terraform fmt -check -recursive terraform
+      - name: validate modules
+        run: |
+          for d in terraform/modules/*; do
+            terraform -chdir="$d" init -backend=false
+            terraform -chdir="$d" validate
+          done
