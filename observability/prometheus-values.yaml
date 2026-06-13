@@ -1,0 +1,13 @@
+grafana:
+  defaultDashboardsEnabled: true
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    externalLabels:
+      cluster: REPLACE_WITH_CLUSTER_NAME
+    resources:
+      requests: { cpu: 250m, memory: 512Mi }

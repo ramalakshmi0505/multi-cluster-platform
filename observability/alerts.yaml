@@ -1,0 +1,36 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: multi-cluster-platform
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: availability
+      rules:
+        - alert: ServiceNoReadyEndpoints
+          expr: kube_endpoint_address_available{endpoint="sample-service"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "sample-service has no ready endpoints in {{ $labels.cluster }}"
+            description: "This cluster will fail its Route 53 health check and traffic will move to the standby."
+        - alert: HighErrorRate
+          expr: |
+            sum(rate(http_requests_total{status=~"5.."}[5m])) by (cluster)
+            /
+            sum(rate(http_requests_total[5m])) by (cluster) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Error rate above 5% in {{ $labels.cluster }}"
+        - alert: FailoverActive
+          expr: probe_success{job="primary-healthcheck"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Primary cluster is failing its health check"
+            description: "Traffic is failing over to the secondary cluster. Investigate the primary."

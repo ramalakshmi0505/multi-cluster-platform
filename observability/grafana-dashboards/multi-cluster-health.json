@@ -1,0 +1,28 @@
+{
+  "title": "Multi-Cluster Platform Health",
+  "uid": "mcp-health",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Ready endpoints by cluster",
+      "targets": [
+        { "expr": "sum by (cluster) (kube_endpoint_address_available{endpoint=\"sample-service\"})" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Request rate by cluster",
+      "targets": [
+        { "expr": "sum by (cluster) (rate(http_requests_total[5m]))" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Primary health check (1 = healthy)",
+      "targets": [
+        { "expr": "probe_success{job=\"primary-healthcheck\"}" }
+      ]
+    }
+  ]
+}

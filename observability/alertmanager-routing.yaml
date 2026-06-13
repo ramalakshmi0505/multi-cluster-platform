@@ -1,0 +1,17 @@
+# How alerts become a notification and a response, not just a graph.
+# Critical alerts page the on-call receiver, warnings go to a channel.
+route:
+  receiver: platform-default
+  group_by: [alertname, cluster]
+  routes:
+    - matchers: [severity = "critical"]
+      receiver: platform-oncall
+receivers:
+  - name: platform-default
+    # Wire to your chat channel webhook.
+    webhook_configs:
+      - url: https://example.com/hooks/platform-alerts
+  - name: platform-oncall
+    # Wire to your paging provider.
+    webhook_configs:
+      - url: https://example.com/hooks/platform-oncall
